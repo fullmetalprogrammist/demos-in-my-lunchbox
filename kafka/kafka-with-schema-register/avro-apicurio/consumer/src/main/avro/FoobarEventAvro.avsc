@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "namespace": "com.home.avro.events",
+  "name": "FoobarEvent",
+  "fields": [
+    {
+      "name": "id",
+      "type": "int"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    }
+  ]
+}

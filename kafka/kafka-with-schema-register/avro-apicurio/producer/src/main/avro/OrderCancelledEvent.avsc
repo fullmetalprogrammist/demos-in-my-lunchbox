@@ -1,0 +1,19 @@
+{
+  "type": "record",
+  "namespace": "com.home.avro.events",
+  "name": "OrderCancelledEvent",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "int"
+    },
+    {
+      "name": "customerId",
+      "type": "int"
+    },
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ]
+}

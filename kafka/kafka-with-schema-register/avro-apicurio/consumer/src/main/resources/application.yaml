@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: consumer
+  devtools:
+    restart:
+      enabled: false
+server:
+  port: 48081

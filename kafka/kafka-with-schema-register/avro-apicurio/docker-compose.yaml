@@ -1,0 +1,60 @@
+name: kafka-with-schema-registry-demo
+
+services:
+  
+  # ------------------------------------------------------------------------- #
+  # ------------------------------------ KAFKA ------------------------------ #
+  # ------------------------------------------------------------------------- #
+  my-kafka:
+    image: apache/kafka:4.1.1
+    container_name: my-kafka
+    ports:
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # Два листенера: для Docker-сети и для хоста
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:9093,CONTROLLER://0.0.0.0:9094
+      # Два advertised: kafka для контейнеров, localhost для хоста
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://my-kafka:9092,PLAINTEXT_HOST://localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@my-kafka:9094  # здесь тоже нужно имя сервиса
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    volumes:
+      - my-kafka-data:/var/lib/kafka/data
+
+
+  # ------------------------------------------------------------------------- #
+  # ----------------------------- GUI for KAFKA ----------------------------- #
+  # ------------------------------------------------------------------------- #
+
+  kafbat-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafbat-ui
+    ports:
+      - "9000:8080"
+    environment:
+      - DYNAMIC_CONFIG_ENABLED=true
+      - KAFKA_CLUSTERS_0_NAME=local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=my-kafka:9092
+
+
+  # ------------------------------------------------------------------------- #
+  # ----------------------------- SCHEMA REGISTRY---------------------------- #
+  # ------------------------------------------------------------------------- #
+
+  # По умолчанию используется in-memory модель хранения схем
+  apicurio:
+    image: apicurio/apicurio-registry:3.3.0
+    ports:
+      - "8080:8080"
+
+  apicurio-ui:
+    image: apicurio/apicurio-registry-ui:3.3.0
+    ports:
+      - "8888:8080"
+
+
+volumes:
+  my-kafka-data:
